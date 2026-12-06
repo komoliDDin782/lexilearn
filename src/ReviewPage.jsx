@@ -54,7 +54,8 @@ function ReviewPage({ words, onReview, loading }) {
 
       setFeedback({
         correct: isCorrect,
-        learned: result.learned
+        learned: result.learned,
+  correctAnswer: currentWord.english
       });
     } catch (reviewError) {
       setError(reviewError.message || "Unable to save your review.");
@@ -108,7 +109,10 @@ function ReviewPage({ words, onReview, loading }) {
               <RotateCcw size={21} />
               <div>
                 <strong>Not quite. Try again tomorrow.</strong>
-                <p>Your revision stage has not changed.</p>
+                <p className="correct-answer">
+  {feedback.correctAnswer}
+</p>
+<p>Your revision stage has not changed. Review this word again tomorrow.</p>
               </div>
             </>
           )}
