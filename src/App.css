@@ -8,7 +8,7 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --green: #087b57;
+  --green: #087b57; 
   --green-dark: #075b42;
   --green-light: #e8f5ef;
   --text: #172b25;
@@ -1861,6 +1861,6 @@ button:disabled {
 
   .user-avatar.small {
     width: 32px;
-    height: 32px;
+    height: 32px; 
   }
 }
