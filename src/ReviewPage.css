@@ -1,0 +1,271 @@
+
+.review-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.review-progress-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 20px;
+  background: white;
+  border: 1px solid #e8eee9;
+  border-radius: 16px;
+}
+
+.review-progress-icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  color: #087f5b;
+  background: #e5f5ed;
+}
+
+.review-progress-card strong {
+  font-size: 17px;
+  color: #183b2d;
+}
+
+.review-progress-card p {
+  margin: 5px 0 0;
+  color: #78877e;
+  font-size: 13px;
+}
+
+.review-card {
+  width: 100%;
+  max-width: 650px;
+  margin: 0 auto;
+  padding: 35px;
+  background: white;
+  border: 1px solid #e8eee9;
+  border-radius: 18px;
+  box-shadow: 0 8px 30px rgba(20, 50, 35, 0.05);
+}
+
+.review-label {
+  display: block;
+  margin-bottom: 18px;
+  color: #87958d;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.review-card h2 {
+  margin: 0;
+  color: #183b2d;
+  font-size: 30px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.review-example {
+  margin: 15px 0 0;
+  color: #78877e;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.review-divider {
+  height: 1px;
+  margin: 28px 0;
+  background: #edf1ee;
+}
+
+.review-card label {
+  display: block;
+  margin-bottom: 10px;
+  color: #31463a;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.review-input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.review-submit {
+  width: 100%;
+  margin-top: 18px;
+  justify-content: center;
+}
+
+.review-feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 12px;
+}
+
+.review-feedback.correct {
+  color: #087f5b;
+  background: #e9f8ef;
+}
+
+.review-feedback.incorrect {
+  color: #a45b16;
+  background: #fff5e8;
+}
+
+.review-feedback strong {
+  display: block;
+  font-size: 14px;
+}
+
+.review-feedback p {
+  margin: 5px 0 0;
+  font-size: 13px;
+}
+
+.review-empty {
+  text-align: center;
+  padding: 45px 25px;
+}
+
+.review-empty h3 {
+  margin: 15px 0 8px;
+  color: #183b2d;
+}
+
+.review-empty p {
+  max-width: 420px;
+  margin: 0 auto;
+  color: #78877e;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .review-card {
+    padding: 24px 19px;
+  }
+
+  .review-card h2 {
+    font-size: 25px;
+  }
+}
+
+/* =====================================
+   MOBILE REVIEW PAGE
+===================================== */
+
+@media (max-width: 760px) {
+
+  .review-page {
+    width: 100%;
+    min-width: 0;
+    gap: 16px;
+  }
+
+  .review-page .page-heading {
+    margin-bottom: 5px;
+  }
+
+  .review-progress-card {
+    width: 100%;
+    min-width: 0;
+    padding: 15px;
+    gap: 12px;
+    border-radius: 13px;
+  }
+
+  .review-progress-icon {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 auto;
+  }
+
+  .review-progress-card > div:last-child {
+    min-width: 0;
+  }
+
+  .review-progress-card strong {
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+
+  .review-progress-card p {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .review-card {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    padding: 25px 18px;
+    border-radius: 15px;
+  }
+
+  .review-card h2 {
+    font-size: clamp(23px, 6vw, 28px);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .review-example {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+
+  .review-divider {
+    margin: 22px 0;
+  }
+
+  .review-card label {
+    font-size: 13px;
+  }
+
+  .review-input {
+    min-height: 49px;
+    font-size: 16px;
+  }
+
+  .review-submit {
+    min-height: 49px;
+    font-size: 14px;
+  }
+
+  .review-feedback {
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .review-feedback > div {
+    min-width: 0;
+  }
+
+  .review-feedback p {
+    line-height: 1.5;
+  }
+
+  .review-empty {
+    padding: 35px 17px;
+  }
+
+  .review-empty p {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 390px) {
+
+  .review-card {
+    padding: 22px 15px;
+  }
+
+  .review-progress-card {
+    padding: 13px;
+  }
+
+  .review-label {
+    font-size: 10px;
+  }
+}
