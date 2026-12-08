@@ -55,7 +55,7 @@ function ReviewPage({ words, onReview, loading }) {
       setFeedback({
         correct: isCorrect,
         learned: result.learned,
-  correctAnswer: currentWord.english
+        correctAnswer: currentWord.english
       });
     } catch (reviewError) {
       setError(reviewError.message || "Unable to save your review.");
@@ -65,7 +65,11 @@ function ReviewPage({ words, onReview, loading }) {
   }
 
   if (loading) {
-    return <div className="content-card review-empty">Loading your reviews...</div>;
+    return (
+      <div className="content-card review-empty">
+        Loading your reviews...
+      </div>
+    );
   }
 
   return (
@@ -78,24 +82,22 @@ function ReviewPage({ words, onReview, loading }) {
         </div>
       </div>
 
-      <div className="review-progress-card">
-        <div className="review-progress-icon">
-          <BookOpen size={23} />
-        </div>
-        <div>
-          <strong>{dueWords.length} words remaining</strong>
-          <p>Words scheduled for revision today</p>
-        </div>
-      </div>
-
       {feedback && (
-        <div className={feedback.correct ? "review-feedback correct" : "review-feedback incorrect"}>
+        <div
+          className={
+            feedback.correct
+              ? "review-feedback correct"
+              : "review-feedback incorrect"
+          }
+        >
           {feedback.correct ? (
             <>
               <CheckCircle2 size={21} />
               <div>
                 <strong>
-                  {feedback.learned ? "Excellent! Word learned." : "Correct answer!"}
+                  {feedback.learned
+                    ? "Excellent! Word learned."
+                    : "Correct answer!"}
                 </strong>
                 <p>
                   {feedback.learned
@@ -108,11 +110,14 @@ function ReviewPage({ words, onReview, loading }) {
             <>
               <RotateCcw size={21} />
               <div>
-                <strong>Not quite. Try again tomorrow.</strong>
+                <strong>Not quite. The correct answer is:</strong>
                 <p className="correct-answer">
-  {feedback.correctAnswer}
-</p>
-<p>Your revision stage has not changed. Review this word again tomorrow.</p>
+                  {feedback.correctAnswer}
+                </p>
+                <p>
+                  Your revision stage has not changed.
+                  Review this word again tomorrow.
+                </p>
               </div>
             </>
           )}
@@ -171,6 +176,16 @@ function ReviewPage({ words, onReview, loading }) {
           </p>
         </div>
       )}
+
+      <div className="review-progress-card">
+        <div className="review-progress-icon">
+          <BookOpen size={23} />
+        </div>
+        <div>
+          <strong>{dueWords.length} words remaining</strong>
+          <p>Words scheduled for revision today</p>
+        </div>
+      </div>
     </section>
   );
 }
