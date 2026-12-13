@@ -1867,3 +1867,49 @@ button:disabled {
     color: red;
   }
 }
+
+/* Vocabulary revision progress */
+
+.word-progress {
+  width: min(320px, 100%);
+  margin-top: 8px;
+}
+
+.word-progress-bars {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+
+.word-progress-segment {
+  height: 6px;
+  border-radius: 20px;
+  background: #e7eeea;
+  transition: background 0.2s ease;
+}
+
+.word-progress-segment.filled {
+  background: var(--green);
+}
+
+.word-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  color: #929f97;
+  font-size: 9px;
+}
+
+.dark-mode .word-progress-segment {
+  background: #34473d;
+}
+
+.dark-mode .word-progress-segment.filled {
+  background: #34d399;
+}
+
+.dark-mode .word-progress-meta {
+  color: #a1b1a8;
+}

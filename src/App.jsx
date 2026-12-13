@@ -273,6 +273,8 @@ function App() {
   }
 
   // Add vocabulary word
+
+  // Add vocabulary word
   async function handleAddWord(event) {
     event.preventDefault();
     setFormError("");
@@ -285,26 +287,41 @@ function App() {
       return;
     }
 
+    const newWord = {
+      english,
+      translation,
+      example
+    };
+
     setSavingWord(true);
 
-    try {
-      await addVocabularyWord({
-        english,
-        translation,
-        example
-      });
+    // Close the form immediately.
+    setShowAddForm(false);
+    setSuccessMessage("Your word is being saved...");
 
-      setEnglish("");
-      setTranslation("");
-      setExample("");
-      setShowAddForm(false);
+    // Clear the fields immediately.
+    setEnglish("");
+    setTranslation("");
+    setExample("");
+
+    try {
+      await addVocabularyWord(newWord);
+
       setSuccessMessage("Your word has been added successfully.");
     } catch (error) {
+      // Restore the original entries if saving fails.
+      setEnglish(newWord.english);
+      setTranslation(newWord.translation);
+      setExample(newWord.example);
+
+      setShowAddForm(true);
       setFormError(error.message || "Unable to save this word.");
+      setSuccessMessage("");
     } finally {
       setSavingWord(false);
     }
   }
+
 
   // Delete vocabulary word
   async function handleDeleteWord(wordId) {
@@ -328,12 +345,13 @@ function App() {
   }
 
   // Open add-word form
-  function openAddForm() {
-    setFormError("");
-    setSuccessMessage("");
-    setShowAddForm(true);
-  }
+function openAddForm() {
+  if (savingWord) return;
 
+  setFormError("");
+  setSuccessMessage("");
+  setShowAddForm(true);
+}
   // Format dates
   function formatDate(timestamp) {
     if (!timestamp?.toDate) return "Just added";
@@ -1135,7 +1153,17 @@ function App() {
 }
 
 
+
 function WordRow({ word, formatDate, onDelete }) {
+  const stage = Number(word.stage ?? 0);
+
+  const progress =
+    word.status === "learned"
+      ? 5
+      : Math.min(4, Math.max(0, Number.isFinite(stage) ? stage : 0));
+
+  const correctAnswers = Number(word.correctReviews ?? 0);
+
   return (
     <article className="word-row">
       <div className="word-main">
@@ -1152,6 +1180,30 @@ function WordRow({ word, formatDate, onDelete }) {
           <small>
             Added {formatDate(word.createdAt)}
           </small>
+
+          <div className="word-progress">
+            <div
+              className="word-progress-bars"
+              role="img"
+              aria-label={`Revision progress: ${progress} out of 5`}
+            >
+              {Array.from({ length: 5 }, (_, index) => (
+                <span
+                  key={index}
+                  className={
+                    index < progress
+                      ? "word-progress-segment filled"
+                      : "word-progress-segment"
+                  }
+                />
+              ))}
+            </div>
+
+            <div className="word-progress-meta">
+              <span>Progress: {progress}/5</span>
+              <span>{correctAnswers} correct answers</span>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1178,5 +1230,6 @@ function WordRow({ word, formatDate, onDelete }) {
     </article>
   );
 }
+
 
 export default App;

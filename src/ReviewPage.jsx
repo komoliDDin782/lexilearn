@@ -19,7 +19,6 @@ function ReviewPage({ words, onReview, loading }) {
         if (word.status === "learned") return false;
         if (reviewedIds.includes(word.id)) return false;
 
-        // Older words without a review date are also available.
         if (!word.nextReviewAt) return true;
 
         return word.nextReviewAt.toDate() <= endOfToday;
@@ -36,29 +35,47 @@ function ReviewPage({ words, onReview, loading }) {
   async function handleSubmit(event) {
     event.preventDefault();
 
-    if (!currentWord || !answer.trim()) return;
+    if (!currentWord || !answer.trim() || submitting) return;
+
+    const submittedAnswer = answer.trim();
+
+    const isCorrect =
+      submittedAnswer.normalize("NFKC").toLocaleLowerCase() ===
+      currentWord.english.trim().normalize("NFKC").toLocaleLowerCase();
+
+    const wordId = currentWord.id;
 
     setSubmitting(true);
     setError("");
-    setFeedback(null);
 
-    const isCorrect =
-      answer.trim().normalize("NFKC").toLocaleLowerCase() ===
-      currentWord.english.trim().normalize("NFKC").toLocaleLowerCase();
+    // Show feedback immediately, without waiting for Firestore.
+    setFeedback({
+      correct: isCorrect,
+      learned: isCorrect && Number(currentWord.stage ?? 0) >= 4,
+      correctAnswer: currentWord.english
+    });
 
     try {
-      const result = await onReview(currentWord.id, isCorrect);
+      // Save the review to Firestore.
+      const result = await onReview(wordId, isCorrect);
 
-      setReviewedIds((previous) => [...previous, currentWord.id]);
-      setAnswer("");
-
+      // Use the database result as the final authority.
       setFeedback({
         correct: isCorrect,
-        learned: result.learned,
+        learned: Boolean(result.learned),
         correctAnswer: currentWord.english
       });
+
+      // Move to the next word only after saving succeeds.
+      setReviewedIds((previous) => [...previous, wordId]);
+      setAnswer("");
     } catch (reviewError) {
-      setError(reviewError.message || "Unable to save your review.");
+      // Remove optimistic feedback if the save failed.
+      setFeedback(null);
+
+      setError(
+        reviewError.message || "Unable to save your review. Please try again."
+      );
     } finally {
       setSubmitting(false);
     }
@@ -115,14 +132,14 @@ function ReviewPage({ words, onReview, loading }) {
                   {feedback.correctAnswer}
                 </p>
                 <p>
-                  Your revision stage has not changed.
+                  Your progress has been reset to Day 0.
                   Review this word again tomorrow.
                 </p>
               </div>
             </>
           )}
         </div>
-      )}
+      )}    
 
       {error && <div className="error-message">{error}</div>}
 
@@ -154,6 +171,7 @@ function ReviewPage({ words, onReview, loading }) {
             autoComplete="off"
             autoFocus
             required
+            disabled={submitting}
           />
 
           <button
@@ -161,7 +179,7 @@ function ReviewPage({ words, onReview, loading }) {
             type="submit"
             disabled={submitting || !answer.trim()}
           >
-            {submitting ? "Checking..." : "Check answer"}
+            {submitting ? "Saving..." : "Check answer"}
           </button>
         </form>
       ) : (

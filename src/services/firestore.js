@@ -105,7 +105,7 @@ export async function recordVocabularyReview(wordId, isCorrect) {
   const wordRef = doc(vocabulary, wordId);
 
   // Intervals after successful revisions.
-  const reviewIntervals = [1, 7, 14, 30];
+const reviewIntervals = [1, 2, 7, 14];
 
   return runTransaction(db, async (transaction) => {
     const wordSnapshot = await transaction.get(wordRef);
@@ -124,17 +124,22 @@ export async function recordVocabularyReview(wordId, isCorrect) {
     const correctReviews = Number(word.correctReviews ?? 0);
     const incorrectReviews = Number(word.incorrectReviews ?? 0);
 
-    if (!isCorrect) {
-      transaction.update(wordRef, {
-        incorrectReviews: incorrectReviews + 1,
-        nextReviewAt: getFutureDate(1)
-      });
+if (!isCorrect) {
+  transaction.update(wordRef, {
+    stage: 0,
+    status: "learning",
+    incorrectReviews: incorrectReviews + 1,
+    nextReviewAt: getFutureDate(1),
+    learnedAt: null
+  });
 
-      return {
-        correct: false,
-        learned: false
-      };
-    }
+  return {
+    correct: false,
+    learned: false,
+    nextStage: 0,
+    daysUntilNextReview: 1
+  };
+}
 
     // The final successful revision marks the word as learned.
     if (currentStage >= 4) {
