@@ -15,10 +15,16 @@ import {
 } from "lucide-react";
 import { updateProfile, updatePassword, updateEmail } from "firebase/auth";
 import { uploadImage } from "./services/imgbb";
-import { saveBannerUrl, getBannerUrl } from "./services/userProfile";
+import { saveBannerUrl } from "./services/userProfile";
 import "./ProfilePage.css";
 
-function ProfilePage({ user, onLogout, onProfileUpdate }) {
+function ProfilePage({
+  user,
+  onLogout,
+  onProfileUpdate,
+  bannerURL = "",
+  onBannerChange
+}) {
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
@@ -33,8 +39,6 @@ function ProfilePage({ user, onLogout, onProfileUpdate }) {
   const [savingPassword, setSavingPassword] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [uploadingBanner, setUploadingBanner] = useState(false);
-
-  const [bannerURL, setBannerURL] = useState("");
 
   const [profileError, setProfileError] = useState("");
   const [profileSuccess, setProfileSuccess] = useState("");
@@ -53,20 +57,6 @@ function ProfilePage({ user, onLogout, onProfileUpdate }) {
       setDisplayName(user.displayName || "");
       setEmail(user.email || "");
     }
-  }, [user]);
-
-  // Load existing banner
-  useEffect(() => {
-    if (!user) return;
-    let active = true;
-    getBannerUrl()
-      .then((url) => {
-        if (active) setBannerURL(url);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
   }, [user]);
 
   async function handleAvatarUpload(event) {
@@ -101,7 +91,7 @@ function ProfilePage({ user, onLogout, onProfileUpdate }) {
     try {
       const url = await uploadImage(file);
       await saveBannerUrl(url);
-      setBannerURL(url);
+      if (onBannerChange) onBannerChange(url);
       setBannerSuccess("Background updated.");
     } catch (err) {
       setBannerError(err.message || "Unable to upload background.");
@@ -110,8 +100,6 @@ function ProfilePage({ user, onLogout, onProfileUpdate }) {
       if (bannerInputRef.current) bannerInputRef.current.value = "";
     }
   }
-
-  // ... keep handleProfileUpdate and handlePasswordChange the same as before ...
 
   async function handleProfileUpdate(event) {
     event.preventDefault();
@@ -217,11 +205,10 @@ function ProfilePage({ user, onLogout, onProfileUpdate }) {
       <div className="profile-card profile-hero-card">
         <div
           className="profile-banner"
-          style={
-            bannerURL
-              ? { backgroundImage: `url(${bannerURL})` }
-              : undefined
-          }
+          style={{
+            backgroundColor: "#087b57",
+            ...(bannerURL ? { backgroundImage: `url(${bannerURL})` } : {})
+          }}
         >
           <input
             ref={bannerInputRef}
@@ -284,7 +271,11 @@ function ProfilePage({ user, onLogout, onProfileUpdate }) {
           </div>
         </div>
 
-        {(uploadingAvatar || avatarError || avatarSuccess || bannerError || bannerSuccess) && (
+        {(uploadingAvatar ||
+          avatarError ||
+          avatarSuccess ||
+          bannerError ||
+          bannerSuccess) && (
           <div className="profile-hero-messages">
             {uploadingAvatar && (
               <p className="profile-avatar-status">Uploading image...</p>
@@ -293,28 +284,36 @@ function ProfilePage({ user, onLogout, onProfileUpdate }) {
               <div className="profile-error">
                 <AlertCircle size={18} />
                 {avatarError}
-                <button type="button" onClick={() => setAvatarError("")}>×</button>
+                <button type="button" onClick={() => setAvatarError("")}>
+                  ×
+                </button>
               </div>
             )}
             {avatarSuccess && (
               <div className="profile-success">
                 <CheckCircle2 size={18} />
                 {avatarSuccess}
-                <button type="button" onClick={() => setAvatarSuccess("")}>×</button>
+                <button type="button" onClick={() => setAvatarSuccess("")}>
+                  ×
+                </button>
               </div>
             )}
             {bannerError && (
               <div className="profile-error">
                 <AlertCircle size={18} />
                 {bannerError}
-                <button type="button" onClick={() => setBannerError("")}>×</button>
+                <button type="button" onClick={() => setBannerError("")}>
+                  ×
+                </button>
               </div>
             )}
             {bannerSuccess && (
               <div className="profile-success">
                 <CheckCircle2 size={18} />
                 {bannerSuccess}
-                <button type="button" onClick={() => setBannerSuccess("")}>×</button>
+                <button type="button" onClick={() => setBannerSuccess("")}>
+                  ×
+                </button>
               </div>
             )}
           </div>
@@ -367,14 +366,18 @@ function ProfilePage({ user, onLogout, onProfileUpdate }) {
           <div className="profile-error">
             <AlertCircle size={18} />
             {profileError}
-            <button type="button" onClick={() => setProfileError("")}>×</button>
+            <button type="button" onClick={() => setProfileError("")}>
+              ×
+            </button>
           </div>
         )}
         {profileSuccess && (
           <div className="profile-success">
             <CheckCircle2 size={18} />
             {profileSuccess}
-            <button type="button" onClick={() => setProfileSuccess("")}>×</button>
+            <button type="button" onClick={() => setProfileSuccess("")}>
+              ×
+            </button>
           </div>
         )}
 
@@ -468,14 +471,18 @@ function ProfilePage({ user, onLogout, onProfileUpdate }) {
           <div className="profile-error">
             <AlertCircle size={18} />
             {passwordError}
-            <button type="button" onClick={() => setPasswordError("")}>×</button>
+            <button type="button" onClick={() => setPasswordError("")}>
+              ×
+            </button>
           </div>
         )}
         {passwordSuccess && (
           <div className="profile-success">
             <CheckCircle2 size={18} />
             {passwordSuccess}
-            <button type="button" onClick={() => setPasswordSuccess("")}>×</button>
+            <button type="button" onClick={() => setPasswordSuccess("")}>
+              ×
+            </button>
           </div>
         )}
 

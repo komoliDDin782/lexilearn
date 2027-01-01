@@ -41,6 +41,7 @@ import {
   recordVocabularyReview
 } from "./services/firestore";
 
+import { getBannerUrl } from "./services/userProfile";
 import { auth } from "./services/firebase";
 import ReviewPage from "./ReviewPage";
 import ProfilePage from "./ProfilePage";
@@ -51,6 +52,7 @@ function App() {
     () => localStorage.getItem("lexilearn-theme") === "dark"
   );
 
+  const [bannerURL, setBannerURL] = useState("");
   const [user, setUser] = useState(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
 
@@ -142,6 +144,31 @@ function App() {
     return () => {
       active = false;
       if (unsubscribe) unsubscribe();
+    };
+  }, [user]);
+
+  // Load profile banner early + preload into browser cache
+  useEffect(() => {
+    if (!user) {
+      setBannerURL("");
+      return;
+    }
+
+    let active = true;
+
+    getBannerUrl()
+      .then((url) => {
+        if (!active || !url) return;
+        setBannerURL(url);
+
+        // Preload image so it doesn't flicker when Profile opens
+        const img = new Image();
+        img.src = url;
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
     };
   }, [user]);
 
@@ -294,11 +321,9 @@ function App() {
 
     setSavingWord(true);
 
-    // Close the form immediately.
     setShowAddForm(false);
     setSuccessMessage("Your word is being saved...");
 
-    // Clear the fields immediately.
     setEnglish("");
     setTranslation("");
     setExample("");
@@ -308,7 +333,6 @@ function App() {
 
       setSuccessMessage("Your word has been added successfully.");
     } catch (error) {
-      // Restore the original entries if saving fails.
       setEnglish(newWord.english);
       setTranslation(newWord.translation);
       setExample(newWord.example);
@@ -450,9 +474,13 @@ function App() {
 
           <div className="sidebar-bottom">
             <div className="sidebar-user">
-              <div className="user-avatar small">
+              <div className="user-avatar">
                 {user.photoURL ? (
-                  <img src={user.photoURL} alt="avatar" className="user-avatar-img" />
+                  <img
+                    src={user.photoURL}
+                    alt="avatar"
+                    className="user-avatar-img"
+                  />
                 ) : (
                   (user.displayName || user.email || "U")[0].toUpperCase()
                 )}
@@ -499,9 +527,13 @@ function App() {
                 {darkMode ? <Sun size={19} /> : <Moon size={19} />}
               </button>
 
-              <div className="user-avatar">
+              <div className="user-avatar small">
                 {user.photoURL ? (
-                  <img src={user.photoURL} alt="avatar" className="user-avatar-img" />
+                  <img
+                    src={user.photoURL}
+                    alt="avatar"
+                    className="user-avatar-img"
+                  />
                 ) : (
                   (user.displayName || user.email || "U")[0].toUpperCase()
                 )}
@@ -696,6 +728,8 @@ function App() {
                 user={user}
                 onLogout={handleLogout}
                 onProfileUpdate={() => setUser({ ...auth.currentUser })}
+                bannerURL={bannerURL}
+                onBannerChange={setBannerURL}
               />
             ) : (
               <>
