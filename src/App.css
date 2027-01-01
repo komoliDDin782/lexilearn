@@ -1913,3 +1913,19 @@ button:disabled {
 .dark-mode .word-progress-meta {
   color: #a1b1a8;
 }
+@media (max-width: 760px) {
+  .sidebar-nav {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.user-avatar {
+  overflow: hidden;
+}
+
+.user-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}

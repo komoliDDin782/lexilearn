@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import {
   BookOpen,
@@ -23,7 +22,8 @@ import {
   Languages,
   CalendarDays,
   Moon,
-  Sun
+  Sun,
+  Settings
 } from "lucide-react";
 
 import {
@@ -41,9 +41,10 @@ import {
   recordVocabularyReview
 } from "./services/firestore";
 
+import { auth } from "./services/firebase";
 import ReviewPage from "./ReviewPage";
+import ProfilePage from "./ProfilePage";
 import "./App.css";
-
 
 function App() {
   const [darkMode, setDarkMode] = useState(
@@ -273,8 +274,6 @@ function App() {
   }
 
   // Add vocabulary word
-
-  // Add vocabulary word
   async function handleAddWord(event) {
     event.preventDefault();
     setFormError("");
@@ -322,7 +321,6 @@ function App() {
     }
   }
 
-
   // Delete vocabulary word
   async function handleDeleteWord(wordId) {
     const confirmed = window.confirm(
@@ -345,13 +343,14 @@ function App() {
   }
 
   // Open add-word form
-function openAddForm() {
-  if (savingWord) return;
+  function openAddForm() {
+    if (savingWord) return;
 
-  setFormError("");
-  setSuccessMessage("");
-  setShowAddForm(true);
-}
+    setFormError("");
+    setSuccessMessage("");
+    setShowAddForm(true);
+  }
+
   // Format dates
   function formatDate(timestamp) {
     if (!timestamp?.toDate) return "Just added";
@@ -435,12 +434,28 @@ function openAddForm() {
                 {statistics.dueToday}
               </span>
             </button>
+
+            <button
+              className={
+                activePage === "profile"
+                  ? "nav-item active"
+                  : "nav-item"
+              }
+              onClick={() => setActivePage("profile")}
+            >
+              <Settings size={19} />
+              Profile
+            </button>
           </nav>
 
           <div className="sidebar-bottom">
             <div className="sidebar-user">
-              <div className="user-avatar">
-                {(user.displayName || user.email || "U")[0].toUpperCase()}
+              <div className="user-avatar small">
+                {user.photoURL ? (
+                  <img src={user.photoURL} alt="avatar" className="user-avatar-img" />
+                ) : (
+                  (user.displayName || user.email || "U")[0].toUpperCase()
+                )}
               </div>
 
               <div className="sidebar-user-info">
@@ -484,8 +499,12 @@ function openAddForm() {
                 {darkMode ? <Sun size={19} /> : <Moon size={19} />}
               </button>
 
-              <div className="user-avatar small">
-                {(user.displayName || user.email || "U")[0].toUpperCase()}
+              <div className="user-avatar">
+                {user.photoURL ? (
+                  <img src={user.photoURL} alt="avatar" className="user-avatar-img" />
+                ) : (
+                  (user.displayName || user.email || "U")[0].toUpperCase()
+                )}
               </div>
 
               <button
@@ -671,6 +690,12 @@ function openAddForm() {
                 words={words}
                 onReview={handleReview}
                 loading={wordsLoading}
+              />
+            ) : activePage === "profile" ? (
+              <ProfilePage
+                user={user}
+                onLogout={handleLogout}
+                onProfileUpdate={() => setUser({ ...auth.currentUser })}
               />
             ) : (
               <>
@@ -1152,8 +1177,6 @@ function openAddForm() {
   );
 }
 
-
-
 function WordRow({ word, formatDate, onDelete }) {
   const stage = Number(word.stage ?? 0);
 
@@ -1230,6 +1253,5 @@ function WordRow({ word, formatDate, onDelete }) {
     </article>
   );
 }
-
 
 export default App;
